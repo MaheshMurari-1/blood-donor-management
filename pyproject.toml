@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blood-donor-management"
+version = "1.0.0"
+description = "Blood Donor Management & Blood Bank Inventory System with donor eligibility checks, ABO/Rh compatibility matching, FEFO unit allocation, and web dashboard."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+blood-bank = "blood_donor_management.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+blood_donor_management = ["static/*"]

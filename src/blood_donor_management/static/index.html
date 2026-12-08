@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HemaCare — Blood Donor &amp; Bank Management</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate -->
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="brand-header">
+        <div class="brand-drop" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M12 2.2C12 2.2 5 10.1 5 14.9C5 18.8 8.1 22 12 22C15.9 22 19 18.8 19 14.9C19 10.1 12 2.2 12 2.2ZM10.3 18.2C8.7 17.7 7.8 16.2 7.8 14.5C7.8 13.9 8.2 13.5 8.8 13.5C9.4 13.5 9.8 13.9 9.8 14.5C9.8 15.3 10.3 16 11 16.3C11.5 16.5 11.8 17.1 11.6 17.6C11.4 18.1 10.8 18.4 10.3 18.2Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>HemaCare</h1>
+          <p class="muted">Blood Donor &amp; Inventory Management System</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="stack-md">
+        <div class="field">
+          <label for="login-username">Staff Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" required placeholder="e.g. admin" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password" />
+        </div>
+        <div id="login-error" class="alert alert-danger hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In to Blood Bank</button>
+      </form>
+
+      <div class="demo-accounts">
+        <div class="demo-title">Seeded Demo Staff Accounts (Click to Fill)</div>
+        <div class="demo-grid">
+          <button type="button" class="demo-pill" data-user="admin" data-pass="Admin@2026">
+            <strong>Admin</strong>
+            <span>admin / Admin@2026</span>
+          </button>
+          <button type="button" class="demo-pill" data-user="coordinator" data-pass="Coord@2026">
+            <strong>Coordinator</strong>
+            <span>coordinator / Coord@2026</span>
+          </button>
+          <button type="button" class="demo-pill" data-user="tech" data-pass="Tech@2026">
+            <strong>Lab Tech</strong>
+            <span>tech / Tech@2026</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-drop small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M12 2.2C12 2.2 5 10.1 5 14.9C5 18.8 8.1 22 12 22C15.9 22 19 18.8 19 14.9C19 10.1 12 2.2 12 2.2Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">HemaCare</div>
+          <div class="brand-sub">Blood Bank Suite</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-dot"></span> Dashboard
+        </button>
+        <button type="button" class="nav-item" data-view="donors">
+          <span class="nav-dot"></span> Donor Registry
+        </button>
+        <button type="button" class="nav-item" data-view="inventory">
+          <span class="nav-dot"></span> Blood Inventory
+        </button>
+        <button type="button" class="nav-item" data-view="requests">
+          <span class="nav-dot"></span> Hospital Requests
+          <span id="nav-open-requests-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="donations">
+          <span class="nav-dot"></span> Donations Log
+        </button>
+        <button type="button" class="nav-item" data-view="camps">
+          <span class="nav-dot"></span> Donation Camps
+        </button>
+        <button type="button" class="nav-item" data-view="audit">
+          <span class="nav-dot"></span> Activity Audit
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="user-avatar" class="user-avatar">A</div>
+          <div class="user-meta">
+            <div id="user-full-name" class="user-name">Staff User</div>
+            <div id="user-role-badge" class="role-pill">admin</div>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-ghost btn-sm btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Operations Dashboard</h2>
+          <p id="page-subtitle" class="muted">Real-time donor readiness, blood stock health, and urgent hospital fulfillment</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="quick-register-donor-btn" type="button" class="btn btn-secondary">+ Register Donor</button>
+          <button id="quick-record-donation-btn" type="button" class="btn btn-primary">+ Record Donation</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-section">
+        <div id="dashboard-kpis" class="kpi-grid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>ABO / Rh Blood Stock Matrix</h3>
+              <p class="muted">Cleared &amp; available units ready for transfusion (click any blood group to inspect units)</p>
+            </div>
+            <button id="dash-expire-scan-btn" type="button" class="btn btn-secondary btn-sm">Run Expiry Scan</button>
+          </div>
+          <div id="blood-group-matrix" class="group-matrix"></div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Open Hospital Requests</h3>
+                <p class="muted">Prioritized by urgency &amp; required date</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="requests">View All</button>
+            </div>
+            <div id="dash-open-requests" class="compact-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Expiring Within 7 Days</h3>
+                <p class="muted">Prioritize via FEFO matching</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="inventory">Inspect Stock</button>
+            </div>
+            <div id="dash-expiring-units" class="compact-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Recent Clinical &amp; Inventory Activity</h3>
+              <p class="muted">Latest traceable staff actions</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto="audit">Full Audit Log</button>
+          </div>
+          <div id="dash-recent-audit" class="audit-feed"></div>
+        </div>
+      </section>
+
+      <!-- DONORS VIEW -->
+      <section id="view-donors" class="view-section hidden">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input id="donor-search" type="search" placeholder="Search name, DNR code, phone, city..." />
+              <select id="donor-group-filter">
+                <option value="">All Blood Groups</option>
+              </select>
+              <select id="donor-eligibility-filter">
+                <option value="">All Eligibility</option>
+                <option value="true">Eligible Only</option>
+                <option value="false">Deferred / Inactive</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <a class="btn btn-secondary btn-sm" href="/api/exports/donors.csv" target="_blank">Export CSV</a>
+              <button id="donors-add-btn" type="button" class="btn btn-primary btn-sm">+ Register Donor</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Donor</th>
+                  <th>Group</th>
+                  <th>Vitals</th>
+                  <th>Last Donation</th>
+                  <th>Eligibility Status</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="donors-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVENTORY VIEW -->
+      <section id="view-inventory" class="view-section hidden">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <select id="unit-group-filter">
+                <option value="">All Blood Groups</option>
+              </select>
+              <select id="unit-component-filter">
+                <option value="">All Components</option>
+              </select>
+              <select id="unit-status-filter">
+                <option value="">All Statuses</option>
+              </select>
+              <select id="unit-screening-filter">
+                <option value="">All Screening</option>
+              </select>
+              <label class="checkbox-inline">
+                <input id="unit-expiring-filter" type="checkbox" />
+                <span>Expiring &le; 7 days</span>
+              </label>
+            </div>
+            <div class="toolbar-actions">
+              <button id="inventory-expire-scan-btn" type="button" class="btn btn-secondary btn-sm">Run Expiry Scan</button>
+              <a class="btn btn-secondary btn-sm" href="/api/exports/units.csv" target="_blank">Export CSV</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unit Code</th>
+                  <th>Group</th>
+                  <th>Component</th>
+                  <th>Collected / Expiry</th>
+                  <th>Screening</th>
+                  <th>Status</th>
+                  <th>Storage</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="units-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REQUESTS VIEW -->
+      <section id="view-requests" class="view-section hidden">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <select id="req-status-filter">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Partially Fulfilled">Partially Fulfilled</option>
+                <option value="Fulfilled">Fulfilled</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <select id="req-urgency-filter">
+                <option value="">All Urgencies</option>
+              </select>
+              <select id="req-group-filter">
+                <option value="">All Blood Groups</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <a class="btn btn-secondary btn-sm" href="/api/exports/requests.csv" target="_blank">Export CSV</a>
+              <button id="requests-add-btn" type="button" class="btn btn-primary btn-sm">+ New Blood Request</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request</th>
+                  <th>Patient &amp; Hospital</th>
+                  <th>Required</th>
+                  <th>Progress</th>
+                  <th>Urgency</th>
+                  <th>Need By</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="requests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DONATIONS LOG VIEW -->
+      <section id="view-donations" class="view-section hidden">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <span class="muted">Complete log of blood collections linked to donor profiles, bags, and camps</span>
+            </div>
+            <div class="toolbar-actions">
+              <a class="btn btn-secondary btn-sm" href="/api/exports/donations.csv" target="_blank">Export CSV</a>
+              <button id="donations-record-btn" type="button" class="btn btn-primary btn-sm">+ Record Donation</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Donation</th>
+                  <th>Donor</th>
+                  <th>Blood Group</th>
+                  <th>Component</th>
+                  <th>Hb / BP</th>
+                  <th>Date</th>
+                  <th>Bag &amp; Screening</th>
+                  <th>Camp</th>
+                </tr>
+              </thead>
+              <tbody id="donations-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAMPS VIEW -->
+      <section id="view-camps" class="view-section hidden">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <span class="muted">Organize community blood drives and track collection targets</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="camps-add-btn" type="button" class="btn btn-primary btn-sm">+ Schedule Camp</button>
+            </div>
+          </div>
+          <div id="camps-grid" class="camps-grid"></div>
+        </div>
+      </section>
+
+      <!-- AUDIT VIEW -->
+      <section id="view-audit" class="view-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>System Audit Trail</h3>
+              <p class="muted">Chronological record of donor registrations, donations, lab screenings, and unit issuances</p>
+            </div>
+            <button id="audit-refresh-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp (UTC)</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close-btn" type="button" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
